@@ -26,6 +26,8 @@ Provider manifest 至少声明：名称、版本、许可证、模型来源、�
 
 `TurnSegmentationProvider` 与 `SpeakerAttributionProvider` 必须独立声明能力等级。断句可以来自 VAD、ASR 标点或端点检测；说话人归属可以是 `unavailable`、`best-effort-anonymous` 或 `reliable-anonymous`。核心临床推理不得要求存在说话人标签，也不得把不可靠标签写成医生/患者事实。
 
+Provider 还必须声明片段边界策略：`continuous`、`vad-finalized` 或 `trigger-hard-cut`。`trigger-hard-cut` 用于内存受限的本地 MOSS：草稿更新触发器封存当前音频片段，后续处理不得回看、重叠或重新转写已封存音频。
+
 ## AdapterPackage
 
 可部署 LoRA 包最小内容：

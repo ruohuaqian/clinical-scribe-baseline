@@ -13,6 +13,9 @@ asr:
   language: zh-CN
   diarization: optional
   partial_results: true
+  chunk_boundary: trigger-hard-cut
+  audio_chunk_seconds: trigger-controlled
+  overlap_seconds: 0
 
 segmentation:
   provider: vad-turn-segmenter
