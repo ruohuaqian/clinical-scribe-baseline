@@ -1,16 +1,18 @@
-# 鎵╁睍濂戠害
+# 扩展契约
 
 ## ClinicalInference
 
-绋冲畾鐨勬牳蹇冩帹鐞嗘帴鍙ｃ€傝緭鍏ヤ负绱杞啓銆佹柊澧炶浆鍐欍€佸綋鍓?`ClinicalDraft`銆佹ā鏉夸笌涓村簥閰嶇疆锛涜緭鍑轰负 `DraftPatch`銆佽嵂鐗╁€欓€夊拰鍐呴儴鎺ㄧ悊鍏冩暟鎹€?
+稳定的核心推理接口。输入为累计转写、新增转写、当前 `ClinicalDraft`、模板与临床配置；输出为 `DraftPatch`、药物候选和内部推理元数据。
+
 ```text
 infer(context, draft, clinical_config) -> DraftPatch
 ```
 
-杩愯鏃跺彲浣跨敤鏃?LoRA 鍩哄骇锛屾垨鍦ㄤ笉鏀瑰彉鎺ュ彛鐨勬儏鍐典笅鍔犺浇鍏煎鐨?LoRA Adapter銆?
+运行时可使用无 LoRA 基座，或在不改变接口的情况下加载兼容的 LoRA Adapter。
+
 ## AdapterPackage
 
-鍙儴缃?LoRA 鍖呮渶灏忓唴瀹癸細
+可部署 LoRA 包最小内容：
 
 ```text
 adapter_model.safetensors
@@ -22,20 +24,24 @@ evaluation_report.json
 license_and_data_provenance.md
 ```
 
-`manifest.json` 蹇呴』澹版槑鍩虹妯″瀷銆侀噺鍖栧吋瀹规€с€佹ā鏉跨増鏈€侀€傜敤绉戝銆佽缁冩暟鎹潵婧愯鏄庡拰璇勬祴鐗堟湰銆侫dapter 鍙惎鐢ㄣ€佺鐢ㄣ€佸垏鎹㈠拰鍥為€€锛屼笉鑳戒慨鏀?Baseline 鏍稿績浠ｇ爜銆?
+`manifest.json` 必须声明基础模型、量化兼容性、模板版本、适用科室、训练数据来源说明和评测版本。Adapter 可启用、禁用、切换和回退，不能修改 Baseline 核心代码。
+
 ## EmrAdapter
 
-EMR Adapter 鐨勮鍙兘鍔涗弗鏍奸檺瀹氫负锛?
+EMR Adapter 的许可能力严格限定为：
+
 ```text
 get_edit_context() -> template_id, field_id, optional patient context
 insert_text(field_id, primary_text)
 get_alternatives(field_id) -> candidate texts
 ```
 
-绂佹鎺ュ彛锛氫繚瀛樸€佹彁浜ゃ€佺鍚嶃€佸綊妗ｃ€佸鏂广€佽瘖鏂啓鍏ャ€佹暟鎹簱鐩磋繛銆佸畬鏁寸梾鍘嗚鍙栦笌鍘嗗彶鐥呭巻妫€绱€?
+禁止接口：保存、提交、签名、归档、处方、诊断写入、数据库直连、完整病历读取与历史病历检索。
+
 ## TrainingDataContract
 
-璁粌鏍锋湰鍥寸粫澧為噺鏇存柊锛岃€屼笉鏄粎鏈夆€滄暣娈靛璇濆埌鏈€缁堢梾鍘嗏€濄€?
+训练样本围绕增量更新，而不是仅有“整段对话到最终病历”。
+
 ```json
 {
   "current_draft": {},
@@ -46,4 +52,4 @@ get_alternatives(field_id) -> candidate texts
 }
 ```
 
-璁粌妗嗘灦璐熻矗瀵煎叆銆佽劚鏁忓墠缃鏌ャ€佺粨鏋勬牎楠屻€佹暟鎹泦鍒囧垎銆丵LoRA銆佸瓧娈电骇璇勬祴鍜?Adapter 鎵撳寘锛涙暟鎹巿鏉冦€侀櫌鍐呰劚鏁忓拰閮ㄧ讲瀹炴柦灞炰簬鍖婚櫌渚у疄鏂芥祦绋嬨€?
+训练框架负责导入、脱敏前置检查、结构校验、数据集切分、QLoRA、字段级评测和 Adapter 打包；数据授权、院内脱敏和部署实施属于医院侧实施流程。
