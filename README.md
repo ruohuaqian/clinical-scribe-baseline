@@ -52,6 +52,8 @@ Baseline 同时支持单机与院内部署：
 - **院内服务模式**：电脑或 Android 平板仅运行终端客户端；MOSS、Qwen、草稿会话、LoRA 和审计运行在医院内网的边缘服务器或中心服务器。
 - **Android 查房模式**：平板通过医院受管 Wi-Fi/VPN 访问院内 Clinical Scribe 服务；可通过浏览器、PWA 或原生 Android 客户端使用。平板不需要运行完整 MOSS/Qwen 模型。
 
+Android 终端也支持本地推理 Profile：可复用设备系统听写能力，或安装离线 ASR Provider；病例推理仍由独立本地 LLM Provider 完成。所有模型能力通过 Provider 插件注册，不把某个模型写死在客户端。
+
 医院生产环境默认采用院内服务模式：音频与病历草稿只在医院内网传输，EMR 仍由其服务端负责保存、签名、版本和审计。详见 [部署模式](docs/design/deployment.md)。
 
 ## 安全边界

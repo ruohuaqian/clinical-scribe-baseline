@@ -10,6 +10,18 @@ infer(context, draft, clinical_config) -> DraftPatch
 
 运行时可使用无 LoRA 基座，或在不改变接口的情况下加载兼容的 LoRA Adapter。
 
+## ModelProvider
+
+模型能力以 Provider 包注册，适用于服务端与 Android 等终端。Provider 不改变 `ClinicalDraft` 或 `DraftPatch` 合同。
+
+```text
+AsrProvider.transcribe(audio, options) -> TranscriptSegment[]
+ClinicalModelProvider.infer(context, draft, config) -> DraftPatch
+TerminologyProvider.suggest(entity, context, limit=3) -> Candidate[]
+```
+
+Provider manifest 至少声明：名称、版本、许可证、模型来源、运行时、支持平台/ABI、所需内存、支持语言、是否需要网络、是否支持离线、输入输出限制和安全能力。Android 系统听写以 `AndroidSystemAsrProvider` 形式实现；医院可通过策略仅允许明确声明 `offline=true` 的 Provider。
+
 ## AdapterPackage
 
 可部署 LoRA 包最小内容：

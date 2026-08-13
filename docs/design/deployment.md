@@ -45,6 +45,12 @@ Android 平板可以作为完全可用的终端，常见实现由轻到重为：
 2. **原生 Android 客户端**：适合需要后台录音、蓝牙麦克风、脚踏/外设按键、设备证书、MDM 管理或更严格离线缓存控制的医院。
 3. **平板本地推理**：仅作为可选实验模式。高端 Android 平板可运行量化小 LLM，但完整 MOSS + 临床 LLM 的稳定性、散热、续航和升级管理通常不适合医院首选部署。
 
+### Android 系统语音转写
+
+Android 的 `SpeechRecognizer` / 设备厂商语音服务可以作为 `AndroidSystemAsrProvider` 复用。设备已经安装离线中文语言包时，它可能在本地执行；部分设备或语言配置则可能要求网络，并且行为会随厂商、Android 版本、语言包与系统服务变化。
+
+因此系统听写适合做“零下载、快速试用”的 Provider，不能作为医院生产部署唯一的 ASR 依赖。终端必须显示 Provider 的离线可用性、语言能力和运行状态；医院可以禁用任何可能出网的系统语音服务。生产离线 Profile 应可切换到受控的离线 ASR Provider。
+
 查房时默认仍需要连接医院内网：医院受管 Wi-Fi 是首选；没有 Wi-Fi 时使用院方 VPN 或零信任接入。原因不是模型一定在服务器，而是病人上下文、EMR、审计和数据治理通常都在院内系统中。
 
 平板可做有限的离线兜底：本地加密暂存短音频和待发送的草稿更新，网络恢复后上传到院内服务；离线期间不写入 EMR，也不应假装已同步。该能力必须可由医院策略关闭。
@@ -65,6 +71,41 @@ close_session(session_id)
 `optional_context` 可包含年龄、性别、科室、当前模板和参考范围配置；它来自 EMR/挂号等前置系统，但不是 Baseline 的主数据职责。
 
 服务端返回完整草稿、增量版本和候选；终端或 EMR Adapter 只负责显示和插入当前可编辑字段。服务端不得调用 EMR 的保存、提交、签名或归档操作。
+
+## 模型 Provider 插拔
+
+终端和服务端都通过能力接口选择 Provider，而不是把 MOSS、Qwen 或特定移动运行时硬编码进产品。Provider 可由配置、设备能力和医院策略选择：
+
+```text
+AsrProvider
+  transcribe(audio, options) -> TranscriptSegment[]
+
+ClinicalModelProvider
+  infer(context, draft, config) -> DraftPatch
+
+TerminologyProvider
+  suggest(entity, context, limit=3) -> Candidate[]
+
+AdapterProvider
+  load(package) / unload() / capabilities()
+```
+
+典型 Android Profile：
+
+```yaml
+profile: android-local
+asr:
+  provider: android-system-asr # 或 controlled-offline-asr
+  require_offline: true
+clinical_model:
+  provider: llama-cpp-android
+  model: qwen3-1.7b-q4
+  adapter: disabled
+terminology:
+  provider: sqlite-local
+```
+
+同一终端可切换为 `hospital-network` Profile：ASR 和临床推理改为医院内网服务，UI、快捷键、草稿和 EMR 文本注入不变。Provider 包必须声明模型许可证、运行位置、是否可能联网、内存预算、支持语言、设备 ABI 与版本兼容性。
 
 ## 安全要求
 
