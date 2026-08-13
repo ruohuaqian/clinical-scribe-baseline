@@ -1,0 +1,40 @@
+# 16GB Android 平板实验版：用于测试更大本地模型或量化 MOSS Provider；不作为医院默认部署。
+profile: android-16gb-experimental
+runtime: android-local
+
+resource_budget:
+  device_ram_mb: 16384
+  reserve_for_android_mb: 3500
+  max_concurrent_sessions: 1
+  asr_and_llm_mode: serialized
+
+asr:
+  provider: controlled-offline-asr
+  language: zh-CN
+  diarization: optional
+  partial_results: true
+
+clinical_model:
+  provider: llama-cpp-android
+  model: qwen3-1.7b-q4
+  adapter: optional-compatible-adapter
+  context_window_tokens: 8192
+  max_new_tokens: 1200
+  temperature: 0.1
+
+context:
+  transcript_window_seconds: 300
+  fact_memory_max_tokens: 1200
+  draft_max_tokens: 1600
+  include_full_transcript: false
+
+terminology:
+  provider: sqlite-local
+  medication_suggestion_limit: 3
+  reference_ranges: bundled-adult-v1
+
+storage:
+  encrypted: true
+  audio_retention_hours: 24
+  transcript_retention_hours: 24
+  offline_sync_queue: enabled

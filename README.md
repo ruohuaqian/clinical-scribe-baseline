@@ -54,6 +54,8 @@ Baseline 同时支持单机与院内部署：
 
 Android 终端也支持本地推理 Profile：可复用设备系统听写能力，或安装离线 ASR Provider；病例推理仍由独立本地 LLM Provider 完成。所有模型能力通过 Provider 插件注册，不把某个模型写死在客户端。
 
+预置设备配置见 [configs/profiles](configs/profiles)：其中 `android-6gb-baseline` 面向 6GB RAM 平板，使用 Qwen3 0.6B Q4、串行 ASR/LLM 和短上下文；`android-8gb-local` 使用 Qwen3 1.7B Q4；`hospital-network` 将推理留在院内服务。
+
 医院生产环境默认采用院内服务模式：音频与病历草稿只在医院内网传输，EMR 仍由其服务端负责保存、签名、版本和审计。详见 [部署模式](docs/design/deployment.md)。
 
 ## 安全边界

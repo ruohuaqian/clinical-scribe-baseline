@@ -1,0 +1,35 @@
+# 医院内网 Profile：终端轻量化，ASR 和临床推理由医院内网服务执行。
+profile: hospital-network
+runtime: hospital-network
+
+resource_budget:
+  max_concurrent_sessions: 1
+
+asr:
+  provider: hospital-asr-service
+  language: zh-CN
+  diarization: optional
+
+clinical_model:
+  provider: hospital-clinical-model-service
+  model: qwen3-4b-q4
+  adapter: policy-selected
+
+context:
+  transcript_window_seconds: 300
+  fact_memory_max_tokens: 1600
+  draft_max_tokens: 1800
+  include_full_transcript: policy-controlled
+
+terminology:
+  provider: hospital-terminology-service
+  medication_suggestion_limit: 3
+  reference_ranges: policy-selected
+
+network:
+  require_internal_network: true
+  transport: https-mtls
+
+storage:
+  encrypted: true
+  offline_sync_queue: policy-controlled

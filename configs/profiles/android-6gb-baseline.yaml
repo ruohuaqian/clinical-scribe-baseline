@@ -1,0 +1,43 @@
+# 6GB Android 平板基础版：全本地、单会话、分段草稿更新。
+# 优先复用明确支持离线的系统中文听写；不满足离线策略时切换到轻量离线 ASR Provider。
+profile: android-6gb-baseline
+runtime: android-local
+
+resource_budget:
+  device_ram_mb: 6144
+  reserve_for_android_mb: 2300
+  max_concurrent_sessions: 1
+  asr_and_llm_mode: serialized
+
+asr:
+  provider: android-system-asr
+  require_offline: true
+  fallback_provider: controlled-offline-asr
+  language: zh-CN
+  diarization: disabled
+  partial_results: true
+
+clinical_model:
+  provider: llama-cpp-android
+  model: qwen3-0.6b-q4
+  adapter: disabled
+  context_window_tokens: 2048
+  max_new_tokens: 700
+  temperature: 0.1
+
+context:
+  transcript_window_seconds: 120
+  fact_memory_max_tokens: 350
+  draft_max_tokens: 700
+  include_full_transcript: false
+
+terminology:
+  provider: sqlite-local
+  medication_suggestion_limit: 3
+  reference_ranges: bundled-adult-v1
+
+storage:
+  encrypted: true
+  audio_retention_hours: 24
+  transcript_retention_hours: 24
+  offline_sync_queue: enabled
