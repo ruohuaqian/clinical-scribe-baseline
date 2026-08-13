@@ -1,0 +1,45 @@
+# 8GB Android 平板：MOSS 本地量化验证 Profile。
+# 每次草稿更新触发器封存一个音频片段；MOSS 与病例 LLM 串行加载和运行。
+profile: android-8gb-moss-q4
+runtime: android-local
+
+resource_budget:
+  device_ram_mb: 8192
+  reserve_for_android_mb: 3500
+  max_concurrent_sessions: 1
+  asr_and_llm_mode: serialized
+  unload_asr_before_llm: true
+
+asr:
+  provider: moss-quantized-runtime
+  model: moss-transcribe-diarize-q4
+  language: zh
+  diarization: reliable-anonymous
+  timestamps: segment
+  chunk_boundary: trigger-hard-cut
+  audio_chunk_seconds: trigger-controlled
+  max_audio_chunk_seconds: 60
+  overlap_seconds: 0
+
+clinical_model:
+  provider: llama-cpp-android
+  model: qwen3-0.6b-q4
+  adapter: disabled
+  context_window_tokens: 2048
+  max_new_tokens: 700
+  temperature: 0.1
+
+context:
+  fact_memory_max_tokens: 350
+  draft_max_tokens: 700
+  include_full_transcript: false
+
+terminology:
+  provider: sqlite-local
+  medication_suggestion_limit: 3
+  reference_ranges: bundled-adult-v1
+
+storage:
+  encrypted: true
+  audio_retention_hours: 24
+  transcript_retention_hours: 24

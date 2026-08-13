@@ -1,0 +1,46 @@
+# 12GB Android 平板：推荐的本地 MOSS Profile。
+# Q5 优先，允许替换为经过同设备验证的 Q8；MOSS 与病例 LLM 始终串行运行。
+profile: android-12gb-moss-q5
+runtime: android-local
+
+resource_budget:
+  device_ram_mb: 12288
+  reserve_for_android_mb: 4000
+  max_concurrent_sessions: 1
+  asr_and_llm_mode: serialized
+  unload_asr_before_llm: true
+
+asr:
+  provider: moss-quantized-runtime
+  model: moss-transcribe-diarize-q5-k-m
+  fallback_model: moss-transcribe-diarize-q4
+  language: zh
+  diarization: reliable-anonymous
+  timestamps: segment
+  chunk_boundary: trigger-hard-cut
+  audio_chunk_seconds: trigger-controlled
+  max_audio_chunk_seconds: 90
+  overlap_seconds: 0
+
+clinical_model:
+  provider: llama-cpp-android
+  model: qwen3-1.7b-q4
+  adapter: disabled
+  context_window_tokens: 4096
+  max_new_tokens: 900
+  temperature: 0.1
+
+context:
+  fact_memory_max_tokens: 800
+  draft_max_tokens: 1200
+  include_full_transcript: false
+
+terminology:
+  provider: sqlite-local
+  medication_suggestion_limit: 3
+  reference_ranges: bundled-adult-v1
+
+storage:
+  encrypted: true
+  audio_retention_hours: 24
+  transcript_retention_hours: 24

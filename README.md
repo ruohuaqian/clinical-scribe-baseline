@@ -54,7 +54,7 @@ Baseline 同时支持单机与院内部署：
 - **院内服务模式（默认）**：医生电脑或平板仅运行终端客户端；MOSS、Qwen、草稿会话、LoRA 和审计运行在医院内网的边缘服务器或中心服务器。
 - **设备实验模式（后续）**：Android 本地推理、系统听写和低内存平板 Profile 只作为 Provider 兼容性实验，不是 Baseline 交付范围。
 
-所有模型能力通过 Provider 插件注册，不把某个模型永久写死在客户端；但 Baseline 的默认 Provider 是 MOSS。首期部署配置见 [configs/profiles/hospital-network.yaml](configs/profiles/hospital-network.yaml)。历史 Android Profile 仅保留为后续实验设计，不代表首期支持承诺。
+所有模型能力通过 Provider 插件注册，不把某个模型永久写死在客户端；但 Baseline 的默认 Provider 是 MOSS。首期部署配置见 [configs/profiles/hospital-network.yaml](configs/profiles/hospital-network.yaml)。平板本地测试只推荐两档 MOSS Profile：8GB 使用 MOSS Q4，12GB 使用 MOSS Q5（失败时显式回退 Q4）。
 
 医院生产环境默认采用院内服务模式：音频与病历草稿只在医院内网传输，EMR 仍由其服务端负责保存、签名、版本和审计。详见 [部署模式](docs/design/deployment.md)。
 

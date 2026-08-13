@@ -7,24 +7,33 @@ Profile 是 Provider 与资源预算的组合配置。它不改变核心 `Clinic
 | Profile | 目标设备 | 语音 | 病历推理 | 适用范围 |
 | --- | --- | --- | --- | --- |
 | `hospital-network` | 医生电脑或平板终端 + 院内服务 | MOSS-Transcribe-Diarize | 院内 Qwen 服务 | 当前基线/医院生产部署 |
-| `android-6gb-baseline` | 6GB RAM Android 平板 | 系统或轻量离线 ASR | Qwen3 0.6B Q4 | 后续实验 |
-| `android-8gb-local` | 8GB RAM Android 平板 | 受控离线 ASR | Qwen3 1.7B Q4 | 后续实验 |
-| `android-16gb-experimental` | 16GB RAM Android 平板 | 可选离线说话人分离或量化 MOSS | Qwen3 1.7B Q4 | 后续实验 |
+| `android-8gb-moss-q4` | 8GB RAM Android 平板 | MOSS Q4 | Qwen3 0.6B Q4 | 本地 MOSS 验证档 |
+| `android-12gb-moss-q5` | 12GB RAM Android 平板 | MOSS Q5，失败时降至 Q4 | Qwen3 1.7B Q4 | 推荐本地 MOSS 档 |
 
-## 6GB 基础版约束
+## 平板 MOSS 约束
 
-6GB 版本不是“实时大模型版”。它采用持续轻量转写、医生快捷键触发的分段推理，并且让 ASR 与 LLM 串行运行，避免峰值内存叠加。输入只包含新增片段、当前草稿和短事实记忆；不把完整长转写反复放入 0.6B 模型。
+8GB/12GB 版本都不是“并发实时大模型版”。医生快捷键封存当前音频片段，MOSS 与病例 LLM 串行运行，避免峰值内存叠加。输入只包含新增片段、当前草稿和短事实记忆；不把完整长转写反复放入病例模型。
 
-默认不加载 LoRA、说话人分离和大上下文。药品词典、参考范围、模板和草稿版本仍保留，因此它可以独立完成病例草稿、药物候选和数值提示。
+默认不加载 LoRA 和大上下文，但 MOSS 的匿名说话人分离、药品词典、参考范围、模板和草稿版本完整保留。
 
 ### 断句与说话人
 
-Android 系统听写通常只提供文本和不稳定的标点，不能被假设为拥有可靠的诊室说话人分离。Baseline 因此将这两项拆成独立能力：
+量化 MOSS 本身提供转写、时间戳和匿名说话人分离。它使用触发器硬切片来约束每次推理的内存：
 
-- **断句**：`vad-turn-segmenter` 结合本地 VAD 的静音边界、ASR 最终结果和标点恢复，将连续录音切为短转写片段；最长片段被强制截断，避免小 LLM 接收无限长输入。
-- **说话人归属**：6GB Profile 默认 `unknown-speaker`，不做虚假的医患分类；8GB/16GB 允许加载轻量匿名说话人嵌入 Provider，但仅作 best-effort 线索。
-- **病例推理**：始终允许无归属对话。LLM 依赖完整问诊上下文、问答结构、后续确认与病例模板做医生式归纳；说话人标签是加分项，不是生成草稿的前提。
+- **断句**：快捷键封存片段；片内由 MOSS 输出时间戳和匿名轮次。
+- **说话人归属**：保留 MOSS 的 `[Sxx]` 匿名标签，不映射真实医患身份。
+- **病例推理**：读取 MOSS 转写、当前草稿与短事实记忆，以增量 `DraftPatch` 更新草稿。
 
-重叠发言、极短插话、环境噪声和无声停顿无法可靠恢复为轮次。6GB 平板 Profile 的产品文案和 UI 必须明确显示“无说话人分离”，但不得要求医生手工标注角色。对于需要可审计的精细逐轮记录，应切换到 `hospital-network` 或能提供成熟 diarization 的离线 ASR Provider。
+量化 MOSS 在 Android 的峰值内存、速度与热管理必须在指定设备上验证。若 Q5 无法稳定运行，Profile 只允许明确回退至 Q4；若 Q4 仍无法满足预算，应切换到 `hospital-network`，而不是静默替换为非 MOSS ASR。
+
+## Profile 驱动的模型选择
+
+运行时根据选定 `profile` 的资源预算和 Provider manifest 选择模型；不是根据运行中猜测任意切模型。
+
+```text
+profile → 检查 RAM、ABI、存储、运行时兼容性 → 选择声明的 MOSS quant → 加载 Provider
+```
+
+发生内存不足或不兼容时，只能按该 Profile 声明的 `fallback_model` 回退，或者显式提示切换 Profile。所有回退都应可见并记录，不能静默改变模型或上传音频。
 
 系统启动前必须检查：设备可用内存、Provider 是否离线、模型 ABI 兼容性和剩余存储。任一条件不满足时，提示用户选择更轻 Profile 或切换到 `hospital-network`，不可在后台静默降级到可能联网的系统 ASR。
