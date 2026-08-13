@@ -10,6 +10,14 @@ asr:
   language: zh-CN
   diarization: optional
 
+segmentation:
+  provider: server-turn-segmenter
+  mode: provider-selected
+
+speaker_attribution:
+  provider: server-diarization-provider
+  mode: optional-anonymous
+
 clinical_model:
   provider: hospital-clinical-model-service
   model: qwen3-4b-q4

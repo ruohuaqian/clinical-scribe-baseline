@@ -14,6 +14,16 @@ asr:
   diarization: disabled
   partial_results: true
 
+segmentation:
+  provider: vad-turn-segmenter
+  mode: acoustic-pause-plus-punctuation
+  min_silence_ms: 450
+  max_segment_seconds: 20
+
+speaker_attribution:
+  provider: optional-lightweight-speaker-embedding
+  mode: best-effort-anonymous
+
 clinical_model:
   provider: llama-cpp-android
   model: qwen3-1.7b-q4
@@ -27,6 +37,7 @@ context:
   fact_memory_max_tokens: 800
   draft_max_tokens: 1200
   include_full_transcript: false
+  allow_unattributed_dialogue: true
 
 terminology:
   provider: sqlite-local

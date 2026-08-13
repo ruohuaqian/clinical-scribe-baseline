@@ -18,9 +18,13 @@ infer(context, draft, clinical_config) -> DraftPatch
 AsrProvider.transcribe(audio, options) -> TranscriptSegment[]
 ClinicalModelProvider.infer(context, draft, config) -> DraftPatch
 TerminologyProvider.suggest(entity, context, limit=3) -> Candidate[]
+TurnSegmentationProvider.segment(audio, asr_result) -> TranscriptSegment[]
+SpeakerAttributionProvider.attribute(segments) -> SpeakerHint[]
 ```
 
 Provider manifest 至少声明：名称、版本、许可证、模型来源、运行时、支持平台/ABI、所需内存、支持语言、是否需要网络、是否支持离线、输入输出限制和安全能力。Android 系统听写以 `AndroidSystemAsrProvider` 形式实现；医院可通过策略仅允许明确声明 `offline=true` 的 Provider。
+
+`TurnSegmentationProvider` 与 `SpeakerAttributionProvider` 必须独立声明能力等级。断句可以来自 VAD、ASR 标点或端点检测；说话人归属可以是 `unavailable`、`best-effort-anonymous` 或 `reliable-anonymous`。核心临床推理不得要求存在说话人标签，也不得把不可靠标签写成医生/患者事实。
 
 ## AdapterPackage
 

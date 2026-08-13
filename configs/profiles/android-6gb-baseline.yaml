@@ -14,8 +14,18 @@ asr:
   require_offline: true
   fallback_provider: controlled-offline-asr
   language: zh-CN
-  diarization: disabled
+  diarization: unavailable
   partial_results: true
+
+segmentation:
+  provider: vad-turn-segmenter
+  mode: acoustic-pause-plus-punctuation
+  min_silence_ms: 550
+  max_segment_seconds: 18
+
+speaker_attribution:
+  provider: none
+  mode: unknown-speaker
 
 clinical_model:
   provider: llama-cpp-android
@@ -30,6 +40,7 @@ context:
   fact_memory_max_tokens: 350
   draft_max_tokens: 700
   include_full_transcript: false
+  allow_unattributed_dialogue: true
 
 terminology:
   provider: sqlite-local
