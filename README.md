@@ -42,7 +42,17 @@
 训练工具链：数据合同 → 校验 → QLoRA → 评测 → Adapter 包
 ```
 
-详细设计见 [架构设计](docs/design/baseline-architecture.md)。扩展契约见 [extension-contracts.md](docs/design/extension-contracts.md)。
+详细设计见 [架构设计](docs/design/baseline-architecture.md)、[部署模式](docs/design/deployment.md)。扩展契约见 [extension-contracts.md](docs/design/extension-contracts.md)。
+
+## 部署模式
+
+Baseline 同时支持单机与院内部署：
+
+- **单机模式**：模型和服务运行在医生电脑；适合离线试用、小诊所与开源开发。
+- **院内服务模式**：电脑或 Android 平板仅运行终端客户端；MOSS、Qwen、草稿会话、LoRA 和审计运行在医院内网的边缘服务器或中心服务器。
+- **Android 查房模式**：平板通过医院受管 Wi-Fi/VPN 访问院内 Clinical Scribe 服务；可通过浏览器、PWA 或原生 Android 客户端使用。平板不需要运行完整 MOSS/Qwen 模型。
+
+医院生产环境默认采用院内服务模式：音频与病历草稿只在医院内网传输，EMR 仍由其服务端负责保存、签名、版本和审计。详见 [部署模式](docs/design/deployment.md)。
 
 ## 安全边界
 

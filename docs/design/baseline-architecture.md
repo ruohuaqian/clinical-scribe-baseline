@@ -8,6 +8,8 @@ Baseline 是本地运行的病例转录中间件。它将医患问诊音频转�
 
 ## 运行时架构
 
+运行时分为终端与 Clinical Scribe Service。终端可以是医生电脑或 Android 平板；服务可以运行在终端 localhost、科室边缘服务器或医院中心服务器。EMR 是独立的院内客户机—服务端系统，Baseline 只向其当前可编辑字段提供草稿文本和候选。
+
 ```text
 append_audio(session_id, audio_chunk)
   → 音频预处理 → MOSS 转写与匿名分离 → 会话转写仓库
