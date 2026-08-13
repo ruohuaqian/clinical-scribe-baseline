@@ -2,13 +2,15 @@
 
 ## 定位与边界
 
-Baseline 是本地运行的病例转录中间件。它将医患问诊音频转化为可编辑的门诊病例草稿。思考基准是：医生在听完完整对话后，人工会如何写入病历。
+Baseline 是本地或医院内网运行的病例转录中间件。它将医患问诊音频转化为可编辑的门诊病例草稿。思考基准是：医生在听完完整对话后，人工会如何写入病历。
+
+首期基线以 MOSS-Transcribe-Diarize 为语音基础：转写、时间戳和匿名说话人分离都由同一模型完成。Baseline 默认假设推理运行在一台本地工作站、科室边缘服务器或医院中心服务器；低内存移动端模型选择不属于首期范围。
 
 系统不管理患者主数据，不创建正式病历，不进行自动签名、提交、归档、处方或诊断决策。年龄、性别、科室、就诊 ID 等可由外部上下文可选传入。
 
 ## 运行时架构
 
-运行时分为终端与 Clinical Scribe Service。终端可以是医生电脑或 Android 平板；服务可以运行在终端 localhost、科室边缘服务器或医院中心服务器。EMR 是独立的院内客户机—服务端系统，Baseline 只向其当前可编辑字段提供草稿文本和候选。
+运行时分为终端与 Clinical Scribe Service。终端可以是医生电脑或 Android 平板；服务默认运行在本地工作站、科室边缘服务器或医院中心服务器。EMR 是独立的院内客户机—服务端系统，Baseline 只向其当前可编辑字段提供草稿文本和候选。
 
 ```text
 append_audio(session_id, audio_chunk)
@@ -46,7 +48,7 @@ trigger_draft_update(session_id)
 
 ## 模型与训练
 
-基线采用 MOSS-Transcribe-Diarize 0.9B + Qwen3 4B Instruct Q4；低配可替换为 Qwen3 1.7B Q4。无 LoRA 时以基线提示词运行。
+基线采用 MOSS-Transcribe-Diarize 0.9B + Qwen3 4B Instruct Q4；低配工作站可替换为 Qwen3 1.7B Q4。无 LoRA 时以基线提示词运行。MOSS 的量化 C++/GGUF/OASR Runtime 是后续的性能优化方向，但不改变其作为语音基础模型的地位。
 
 训练是独立工具链：合规数据导入、训练数据合同校验、QLoRA、封存评测、Adapter 发布。医院实施工程师可在后续接入阶段训练并安装 Adapter；核心运行时不因 Adapter 缺失而失效。
 

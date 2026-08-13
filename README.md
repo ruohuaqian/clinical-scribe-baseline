@@ -4,6 +4,8 @@
 
 它的目标是成为医生的病历记录替身：接收单路诊室录音或音频片段，基于完整问诊上下文生成可编辑的门诊病例草稿。它不自动保存、提交或签名病历；医生始终在既有 EMR 或文档流程中完成最终修改和确认。
 
+Baseline 的首期假设是：部署一台本地或医院内网服务器，使用 MOSS-Transcribe-Diarize 作为唯一首选语音基础模型。平板、低内存设备与 Android 系统听写属于后续设备适配工作，不影响基线核心能力。
+
 ## 当前状态
 
 项目处于设计与脚手架阶段，尚未实现可运行的语音或推理服务。本仓库先固定开源基线的边界、数据合同和扩展机制，后续开发不依赖某一家医院、EMR 或 LoRA 适配器。
@@ -11,7 +13,7 @@
 ## 基线能力
 
 - 本地音频流与音频片段的统一输入；
-- MOSS-Transcribe-Diarize 作为转写、时间戳和匿名说话人线索提供者；
+- MOSS-Transcribe-Diarize 作为转写、时间戳和匿名说话人线索的首选基础模型；
 - Qwen3 4B Instruct（低配可选 Qwen3 1.7B）生成病例草稿；
 - 无状态快捷键触发的分段推理；
 - `DraftPatch` 增量合并，保留完整草稿版本历史；
@@ -24,7 +26,7 @@
 
 | 职责 | 默认 | 低配选项 |
 | --- | --- | --- |
-| 语音转写 | MOSS-Transcribe-Diarize 0.9B | 同左 |
+| 语音转写 | MOSS-Transcribe-Diarize 0.9B | 量化 MOSS Runtime（后续验证） |
 | 临床上下文归并 | Qwen3 4B Instruct，Q4 量化 | Qwen3 1.7B Instruct，Q4 量化 |
 | 定制能力 | 可选 QLoRA Adapter | 无 Adapter 时以基线提示词运行 |
 
@@ -48,13 +50,11 @@
 
 Baseline 同时支持单机与院内部署：
 
-- **单机模式**：模型和服务运行在医生电脑；适合离线试用、小诊所与开源开发。
-- **院内服务模式**：电脑或 Android 平板仅运行终端客户端；MOSS、Qwen、草稿会话、LoRA 和审计运行在医院内网的边缘服务器或中心服务器。
-- **Android 查房模式**：平板通过医院受管 Wi-Fi/VPN 访问院内 Clinical Scribe 服务；可通过浏览器、PWA 或原生 Android 客户端使用。平板不需要运行完整 MOSS/Qwen 模型。
+- **单机模式**：MOSS、Qwen 和服务运行在一台本地工作站；适合离线试用、小诊所与开源开发。
+- **院内服务模式（默认）**：医生电脑或平板仅运行终端客户端；MOSS、Qwen、草稿会话、LoRA 和审计运行在医院内网的边缘服务器或中心服务器。
+- **设备实验模式（后续）**：Android 本地推理、系统听写和低内存平板 Profile 只作为 Provider 兼容性实验，不是 Baseline 交付范围。
 
-Android 终端也支持本地推理 Profile：可复用设备系统听写能力，或安装离线 ASR Provider；病例推理仍由独立本地 LLM Provider 完成。所有模型能力通过 Provider 插件注册，不把某个模型写死在客户端。
-
-预置设备配置见 [configs/profiles](configs/profiles)：其中 `android-6gb-baseline` 面向 6GB RAM 平板，使用 Qwen3 0.6B Q4、串行 ASR/LLM 和短上下文；`android-8gb-local` 使用 Qwen3 1.7B Q4；`hospital-network` 将推理留在院内服务。
+所有模型能力通过 Provider 插件注册，不把某个模型永久写死在客户端；但 Baseline 的默认 Provider 是 MOSS。首期部署配置见 [configs/profiles/hospital-network.yaml](configs/profiles/hospital-network.yaml)。历史 Android Profile 仅保留为后续实验设计，不代表首期支持承诺。
 
 医院生产环境默认采用院内服务模式：音频与病历草稿只在医院内网传输，EMR 仍由其服务端负责保存、签名、版本和审计。详见 [部署模式](docs/design/deployment.md)。
 

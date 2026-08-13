@@ -1,13 +1,15 @@
 # 设备 Profile
 
+> 当前 Baseline 仅以 `hospital-network` 和等价的本地工作站部署为交付基线：服务端使用 MOSS-Transcribe-Diarize。所有 `android-*` Profile 是后续设备兼容性实验设计，不是首期支持范围或性能承诺。
+
 Profile 是 Provider 与资源预算的组合配置。它不改变核心 `ClinicalDraft`、`DraftPatch`、模板或 EMR Adapter 契约。
 
 | Profile | 目标设备 | 语音 | 病历推理 | 适用范围 |
 | --- | --- | --- | --- | --- |
-| `android-6gb-baseline` | 6GB RAM Android 平板 | 优先系统离线 ASR，失败时受控离线 ASR | Qwen3 0.6B Q4 | 单会话基础本地版 |
-| `android-8gb-local` | 8GB RAM Android 平板 | 受控离线 ASR | Qwen3 1.7B Q4 | 推荐本地查房版 |
-| `android-16gb-experimental` | 16GB RAM Android 平板 | 可选离线说话人分离 | Qwen3 1.7B Q4，可选兼容 LoRA | 实验与性能评估，不是医院默认版 |
-| `hospital-network` | 医生电脑或平板 | 院内 ASR 服务 | 院内 Qwen 服务 | 医院生产部署 |
+| `hospital-network` | 医生电脑或平板终端 + 院内服务 | MOSS-Transcribe-Diarize | 院内 Qwen 服务 | 当前基线/医院生产部署 |
+| `android-6gb-baseline` | 6GB RAM Android 平板 | 系统或轻量离线 ASR | Qwen3 0.6B Q4 | 后续实验 |
+| `android-8gb-local` | 8GB RAM Android 平板 | 受控离线 ASR | Qwen3 1.7B Q4 | 后续实验 |
+| `android-16gb-experimental` | 16GB RAM Android 平板 | 可选离线说话人分离或量化 MOSS | Qwen3 1.7B Q4 | 后续实验 |
 
 ## 6GB 基础版约束
 
